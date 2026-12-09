@@ -1,0 +1,13 @@
+{
+  "agy_path": "/home/hunte-av/.local/bin/agy",
+  "models": [
+    "gemini-4-neon-low"
+  ],
+  "interval_hours": 5,
+  "cron_expression": "0 */5 * * *",
+  "timezone": "Europe/Sarajevo",
+  "cooldown_minutes": 30,
+  "smart_skip_active": true,
+  "timeout_seconds": 60,
+  "prompt": "Reply with only the word OK"
+}

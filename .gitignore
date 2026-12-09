@@ -11,4 +11,5 @@ build/
 venv/
 *.log
 *.tmp
+graphify-out/
 .DS_Store

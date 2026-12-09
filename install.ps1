@@ -14,7 +14,10 @@ $PythonBin = $PythonCmd.Source
 $AgyCmd = Get-Command agy -ErrorAction SilentlyContinue
 $AgyCandidates = @(
     (Join-Path $env:USERPROFILE ".local\bin\agy.exe"),
-    (Join-Path $env:LOCALAPPDATA "Programs\Antigravity\agy.exe")
+    (Join-Path $env:USERPROFILE ".local\bin\agy.cmd"),
+    (Join-Path $env:APPDATA "npm\agy.cmd"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Antigravity\agy.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\Antigravity\bin\agy.cmd")
 )
 $AgyPath = if ($AgyCmd) { $AgyCmd.Source } else { $AgyCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1 }
 if (-not $AgyPath) {
@@ -22,15 +25,30 @@ if (-not $AgyPath) {
     exit 1
 }
 
+foreach ($Val in @($RepoDir, $PythonBin)) {
+    if ($Val -match '["\x00-\x1f\x7f]') {
+        Write-Error "Error: unsafe characters detected in installation path."
+        exit 1
+    }
+}
+
 $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 $LauncherPath = Join-Path $BinDir "antigravity-quota-reset.cmd"
 
+if ((Test-Path $LauncherPath) -and ((Get-Item $LauncherPath -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    Write-Error "Error: refusing to overwrite reparse point at $LauncherPath"
+    exit 1
+}
+
+$SafeRepoSrc = ($RepoDir + "\src").Replace("%", "%%")
+$SafePython = $PythonBin.Replace("%", "%%")
+
 $LauncherBody = @"
 @echo off
 setlocal
-set "PYTHONPATH=$RepoDir\src"
-"$PythonBin" -m antigravity_quota_reset %*
+set "PYTHONPATH=$SafeRepoSrc"
+"$SafePython" -m antigravity_quota_reset %*
 "@
 Set-Content -Path $LauncherPath -Value $LauncherBody -Encoding ASCII
 

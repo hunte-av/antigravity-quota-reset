@@ -43,10 +43,15 @@ def detect_default_agy_path() -> str:
     if os.name == "nt" or sys.platform == "win32":
         candidates = [
             Path.home() / ".local" / "bin" / "agy.exe",
+            Path.home() / ".local" / "bin" / "agy.cmd",
         ]
+        appdata = os.environ.get("APPDATA", "").strip()
+        if appdata:
+            candidates.append(Path(appdata) / "npm" / "agy.cmd")
         local_app_data = os.environ.get("LOCALAPPDATA", "").strip()
         if local_app_data:
             candidates.append(Path(local_app_data) / "Programs" / "Antigravity" / "agy.exe")
+            candidates.append(Path(local_app_data) / "Programs" / "Antigravity" / "bin" / "agy.cmd")
         for candidate in candidates:
             if candidate.exists():
                 return str(candidate)
@@ -187,7 +192,9 @@ def validate_models(models: list[str]) -> list[str]:
 
 
 def _is_absolute_path(path_str: str) -> bool:
-    """Check whether path_str is absolute on POSIX or Windows drive-letter format."""
+    """Check whether path_str is absolute on POSIX or Windows drive-letter format, rejecting UNC."""
+    if path_str.startswith("\\\\") or path_str.startswith("//"):
+        return False
     if os.path.isabs(path_str):
         return True
     if os.name == "nt" or (len(path_str) >= 3 and path_str[0].isalpha() and path_str[1] == ":"):

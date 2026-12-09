@@ -19,14 +19,24 @@ fi
 
 mkdir -p "${BIN_DIR}"
 
-cat > "${LAUNCHER_PATH}" <<EOF
+if [ -L "${LAUNCHER_PATH}" ]; then
+  echo "Error: refusing to overwrite symbolic link at ${LAUNCHER_PATH}" >&2
+  exit 1
+fi
+
+ESCAPED_PYTHONPATH="$(printf '%q' "${REPO_DIR}/src")"
+ESCAPED_PYTHON_BIN="$(printf '%q' "${PYTHON_BIN}")"
+TMP_LAUNCHER="$(mktemp "${BIN_DIR}/.antigravity-quota-reset.XXXXXX")"
+
+cat > "${TMP_LAUNCHER}" <<'EOF_HEADER'
 #!/usr/bin/env bash
 set -euo pipefail
-export PYTHONPATH="${REPO_DIR}/src"
-exec "${PYTHON_BIN}" -m antigravity_quota_reset "\$@"
-EOF
+EOF_HEADER
+printf 'export PYTHONPATH=%s\n' "${ESCAPED_PYTHONPATH}" >> "${TMP_LAUNCHER}"
+printf 'exec %s -m antigravity_quota_reset "$@"\n' "${ESCAPED_PYTHON_BIN}" >> "${TMP_LAUNCHER}"
 
-chmod 0755 "${LAUNCHER_PATH}"
+chmod 0755 "${TMP_LAUNCHER}"
+mv -f "${TMP_LAUNCHER}" "${LAUNCHER_PATH}"
 
 "${LAUNCHER_PATH}" install --cli-path "${LAUNCHER_PATH}"
 echo "Installed launcher at ${LAUNCHER_PATH}"

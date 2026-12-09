@@ -36,7 +36,7 @@ class TestConfig(unittest.TestCase):
 
     def test_rejects_cron_injection(self) -> None:
         bad_crons = [
-            "0 */5 * * *; rm -rf /",
+            "0 */5 * * *; echo injected",
             "0 */5 * * *\n* * * * * id",
             "0 */5 * *",
             "0 */5 * * * extra",
@@ -80,17 +80,33 @@ class TestConfig(unittest.TestCase):
         cfg = validate_config({"agy_path": r"C:\Users\alice\.local\bin\agy.exe"})
         self.assertEqual(cfg.agy_path, r"C:\Users\alice\.local\bin\agy.exe")
 
-        with patch.dict(
-            os.environ,
-            {"ANTIGRAVITY_QUOTA_RESET_HOME": "", "XDG_CONFIG_HOME": "", "APPDATA": "/tmp/fake-appdata"},
-        ), patch("antigravity_quota_reset.config.sys.platform", "win32"):
-            home = get_app_home()
-            self.assertIn("antigravity-quota-reset", str(home))
-            self.assertIn("fake-appdata", str(home))
+        for unc in (r"\\attacker\share\agy.exe", "//attacker/share/agy"):
+            with self.assertRaises(ConfigValidationError):
+                validate_config({"agy_path": unc})
 
-            with patch("antigravity_quota_reset.config.shutil.which", return_value=None):
-                agy = detect_default_agy_path()
-                self.assertTrue(agy.endswith("agy.exe"))
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_appdata = Path(tmp) / "appdata"
+            npm_dir = fake_appdata / "npm"
+            npm_dir.mkdir(parents=True)
+            cmd_path = npm_dir / "agy.cmd"
+            cmd_path.write_text("@echo off\n", encoding="utf-8")
+
+            with patch.dict(
+                os.environ,
+                {
+                    "ANTIGRAVITY_QUOTA_RESET_HOME": "",
+                    "XDG_CONFIG_HOME": "",
+                    "APPDATA": str(fake_appdata),
+                    "LOCALAPPDATA": str(Path(tmp) / "localappdata"),
+                },
+            ), patch("antigravity_quota_reset.config.sys.platform", "win32"):
+                home = get_app_home()
+                self.assertIn("antigravity-quota-reset", str(home))
+                self.assertIn("appdata", str(home))
+
+                with patch("antigravity_quota_reset.config.shutil.which", return_value=None):
+                    agy = detect_default_agy_path()
+                    self.assertEqual(agy, str(cmd_path))
 
 
 if __name__ == "__main__":

@@ -135,6 +135,39 @@ class TestRunner(unittest.TestCase):
             self.assertIn("HOME", kwargs["env"])
             self.assertIn("PATH", kwargs["env"])
 
+    def test_windows_env_allowlist_and_cmd_file(self) -> None:
+        from antigravity_quota_reset.runner import build_agy_env, ping_model
+
+        with tempfile.TemporaryDirectory() as tmp:
+            agy_cmd = Path(tmp) / "agy.cmd"
+            agy_cmd.write_text("@echo off\n", encoding="utf-8")
+            os.chmod(agy_cmd, 0o644)
+
+            with patch.dict(
+                os.environ,
+                {
+                    "SYSTEMROOT": r"C:\Windows",
+                    "APPDATA": r"C:\Users\alice\AppData\Roaming",
+                    "USERPROFILE": r"C:\Users\alice",
+                    "USERNAME": "alice",
+                    "AWS_SECRET_ACCESS_KEY": "do-not-leak",
+                },
+                clear=True,
+            ), patch("antigravity_quota_reset.runner.sys.platform", "win32"):
+                env = build_agy_env(agy_cmd)
+                self.assertIn("SYSTEMROOT", env)
+                self.assertIn("APPDATA", env)
+                self.assertNotIn("AWS_SECRET_ACCESS_KEY", env)
+
+                cfg = AppConfig(agy_path=str(agy_cmd), models=["gemini-4-neon-low"])
+                with patch("antigravity_quota_reset.runner.subprocess.run") as mock_run:
+                    mock_run.return_value = subprocess.CompletedProcess(
+                        [str(agy_cmd)], 0, stdout='{"response":"OK","duration_seconds":0.1}', stderr=""
+                    )
+                    res = ping_model(cfg, "gemini-4-neon-low")
+                    self.assertTrue(res["ok"])
+                    self.assertFalse(mock_run.call_args.kwargs["shell"])
+
 
 if __name__ == "__main__":
     unittest.main()

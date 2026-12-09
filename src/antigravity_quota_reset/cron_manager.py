@@ -52,18 +52,24 @@ CRON_PATH_ENV = get_cron_path_env()
 
 def _is_abs_any(path: Path) -> bool:
     raw = str(path)
+    if raw.startswith("\\\\") or raw.startswith("//"):
+        return False
     return os.path.isabs(raw) or (
         len(raw) >= 3 and raw[0].isalpha() and raw[1] == ":" and ntpath.isabs(raw)
     )
 
 
 def _validate_abs_path_for_scheduler(path: Path, label: str) -> str:
-    """Validate that a path is absolute and free of control characters."""
+    """Validate that a path is absolute, non-UNC, and free of quotes or control characters."""
     raw = str(path)
+    if raw.startswith("\\\\") or raw.startswith("//"):
+        raise SecurityError(f"{label} must not be a UNC/network path: {raw}")
     if not _is_abs_any(path):
         raise SecurityError(f"{label} must be an absolute path: {raw}")
     if CONTROL_RE.search(raw):
         raise SecurityError(f"{label} contains invalid control characters")
+    if '"' in raw:
+        raise SecurityError(f"{label} must not contain double quotes")
     return raw
 
 
@@ -229,6 +235,7 @@ def _is_launchd_installed() -> tuple[bool, str | None]:
 def build_schtasks_create_cmd(cfg: AppConfig, cli_path: Path) -> list[str]:
     """Build the Windows schtasks /Create command array with shell=False safety."""
     cli_str = _validate_abs_path_for_scheduler(cli_path, "cli_path")
+    escaped_cli = cli_str.replace("%", "%%")
     return [
         "schtasks",
         "/Create",
@@ -240,7 +247,7 @@ def build_schtasks_create_cmd(cfg: AppConfig, cli_path: Path) -> list[str]:
         "/MO",
         str(int(cfg.interval_hours)),
         "/TR",
-        f'"{cli_str}" trigger --scheduled',
+        f'"{escaped_cli}" trigger --scheduled',
     ]
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -89,13 +90,33 @@ def check_cooldown(
     return False, age_seconds
 
 
+WINDOWS_ENV_ALLOWLIST = (
+    "SYSTEMROOT",
+    "WINDIR",
+    "COMSPEC",
+    "PATHEXT",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "USERNAME",
+)
+
+
 def build_agy_env(agy_path: Path) -> dict[str, str]:
     """Build a clean environment for invoking agy from cron or CLI."""
-    if os.name == "nt" or pwd is None:
+    is_win = os.name == "nt" or sys.platform == "win32"
+    if is_win or pwd is None:
         home_dir = os.environ.get("USERPROFILE") or str(Path.home())
         user_name = os.environ.get("USERNAME") or "user"
-        log_name = user_name
-        env = dict(os.environ)
+        env: dict[str, str] = {}
+        for var in WINDOWS_ENV_ALLOWLIST:
+            val = os.environ.get(var)
+            if val is not None:
+                env[var] = val
         env["USERPROFILE"] = home_dir
         env["USERNAME"] = user_name
     else:
@@ -111,7 +132,7 @@ def build_agy_env(agy_path: Path) -> dict[str, str]:
         }
 
     path_parts = [str(agy_path.parent)] + get_cron_path_env().split(os.pathsep)
-    if os.name == "nt" and os.environ.get("PATH"):
+    if is_win and os.environ.get("PATH"):
         path_parts.extend(os.environ["PATH"].split(os.pathsep))
     dedup_parts: list[str] = []
     for part in path_parts:
@@ -125,7 +146,8 @@ def build_agy_env(agy_path: Path) -> dict[str, str]:
 def ping_model(cfg: AppConfig, model_id: str) -> dict[str, Any]:
     """Run a single minimal non-interactive agy -p ping for one model."""
     agy_bin = Path(cfg.agy_path)
-    if not agy_bin.is_file() or not os.access(agy_bin, os.X_OK):
+    is_win = os.name == "nt" or sys.platform == "win32"
+    if not agy_bin.is_file() or (not is_win and not os.access(agy_bin, os.X_OK)):
         return {
             "model": model_id,
             "ok": False,

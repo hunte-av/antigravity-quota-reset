@@ -119,6 +119,22 @@ class TestCronManager(unittest.TestCase):
             self.assertEqual(seen_cmds[1][:2], ["schtasks", "/Query"])
             self.assertEqual(seen_cmds[2][:2], ["schtasks", "/Delete"])
 
+    def test_scheduler_rejects_unc_quotes_and_escapes_percent(self) -> None:
+        from antigravity_quota_reset.security import SecurityError
+
+        cfg = AppConfig(interval_hours=5, timezone="Europe/Sarajevo")
+        for bad in (
+            Path(r"\\attacker\share\cli.cmd"),
+            Path("//attacker/share/cli"),
+            Path('/tmp/bad"quote/cli'),
+        ):
+            with self.assertRaises(SecurityError):
+                build_schtasks_create_cmd(cfg, bad)
+
+        pct_cli = Path("C:/Users/100%safe/antigravity-quota-reset.cmd")
+        cmd = build_schtasks_create_cmd(cfg, pct_cli)
+        self.assertIn("100%%safe", cmd[-1])
+
     def test_install_and_uninstall_preserve_other_jobs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cfg = AppConfig(cron_expression="0 */5 * * *", timezone="Europe/Sarajevo")

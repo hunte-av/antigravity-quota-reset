@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import os
 import stat
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from antigravity_quota_reset.config import (
     AppConfig,
     ConfigValidationError,
+    detect_default_agy_path,
+    get_app_home,
     interval_to_cron,
     load_config,
     save_config,
@@ -71,6 +75,22 @@ class TestConfig(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(saved.lstat().st_mode), 0o600)
             loaded = load_config(app_home)
             self.assertEqual(loaded, cfg)
+
+    def test_windows_paths_and_appdata_home(self) -> None:
+        cfg = validate_config({"agy_path": r"C:\Users\alice\.local\bin\agy.exe"})
+        self.assertEqual(cfg.agy_path, r"C:\Users\alice\.local\bin\agy.exe")
+
+        with patch.dict(
+            os.environ,
+            {"ANTIGRAVITY_QUOTA_RESET_HOME": "", "XDG_CONFIG_HOME": "", "APPDATA": "/tmp/fake-appdata"},
+        ), patch("antigravity_quota_reset.config.sys.platform", "win32"):
+            home = get_app_home()
+            self.assertIn("antigravity-quota-reset", str(home))
+            self.assertIn("fake-appdata", str(home))
+
+            with patch("antigravity_quota_reset.config.shutil.which", return_value=None):
+                agy = detect_default_agy_path()
+                self.assertTrue(agy.endswith("agy.exe"))
 
 
 if __name__ == "__main__":

@@ -1,71 +1,65 @@
 # Antigravity Quota Reset
 
-A safe, lightweight Python 3 CLI and Linux cron scheduler that triggers the official Antigravity CLI (`/home/hunte-av/.local/bin/agy -p`) on a regular schedule to start or reset your rolling quota window.
+A safe Python 3 CLI and native scheduler that pings the official Antigravity CLI (`agy -p`) on a regular interval to start or reset your rolling quota window.
 
-## Why This Exists
+## Features
 
-Third-party tools that call private Google Cloud Code endpoints directly often fail with HTTP `403 PERMISSION_DENIED` (UberProxy errors) or break under Linux `cron` because they rely on bare command names without a full `PATH`.
-
-This tool solves both problems cleanly:
-- It uses **only** the official, documented `/home/hunte-av/.local/bin/agy` binary (`agy -p`).
-- It installs a Linux `cron` job with full absolute paths, required environment variables (`HOME`, `USER`, `LOGNAME`, `PATH`), and `CRON_TZ` support (default `Europe/Sarajevo`).
-- It includes **Smart Zero-Waste Mode**: if you recently chatted in Antigravity or a trigger ran within the cooldown window, scheduled pings are skipped automatically.
+- Uses only the official `agy` binary (`agy -p` with `--effort low` and `--disable-slash-commands`).
+- Cross-platform native scheduling:
+  - Linux: `crontab` with `CRON_TZ` and full `PATH`
+  - macOS: `launchd` LaunchAgent (`~/Library/LaunchAgents/com.antigravity.quota-reset.plist`)
+  - Windows: Task Scheduler (`schtasks.exe`)
+- Smart Zero-Waste Mode: skips scheduled pings if a trigger just ran or if you recently chatted in Antigravity.
+- Hardened: `shell=False` everywhere, file locking (`fcntl.flock` / `msvcrt.locking`), `0o700`/`0o600` POSIX permissions, symlink rejection, and atomic writes.
 
 ## Requirements
 
-- Linux with `cron` (`crontab`)
-- Python 3.9+ (tested on Python 3.12)
-- Official Antigravity CLI installed and signed in at `/home/hunte-av/.local/bin/agy`
+- Python 3.9+
+- Official `agy` CLI installed and signed in
 
-## Quick Start
+## Setup
 
-1. Install the launcher and default 5-hour cron job (`0 */5 * * *` in `Europe/Sarajevo`):
+### Linux and macOS
 
 ```bash
 ./install.sh
 ```
 
-2. Run a live test ping right now:
+### Windows (PowerShell)
 
-```bash
-antigravity-quota-reset test --force
+```powershell
+.\install.ps1
 ```
 
-3. Check status and recent history:
+This installs the `antigravity-quota-reset` launcher in `~/.local/bin` (or `%USERPROFILE%\.local\bin`) and registers a 5-hour schedule.
+
+## Main Commands
 
 ```bash
+# Check status, schedule, and recent session state
 antigravity-quota-reset status
+
+# Run a live ping immediately (bypasses cooldown and smart-skip)
+antigravity-quota-reset test --force
+
+# Change schedule, models, or cooldown
+antigravity-quota-reset config --interval-hours 6 --models gemini-4-neon-low --cooldown-minutes 30
+
+# View recent ping history
 antigravity-quota-reset history
+
+# Remove the scheduled job (add --purge to delete config and logs)
+antigravity-quota-reset uninstall
 ```
 
-## Subcommands
+On Linux and macOS you can also run `./uninstall.sh`, or `.\uninstall.ps1` on Windows.
 
-- `status` (`--json`): Show current config, `agy` binary status, cron status, cooldown state, and recent session activity.
-- `test` (`--force`, `--model <id>`, `--json`): Run a ping test. Pass `--force` to bypass cooldown and smart-skip.
-- `trigger` (`--scheduled`, `--force`, `--json`): Entry point called by `cron`. Respects lockfile, cooldown, and smart-skip.
-- `config`: Update settings non-interactively:
-  - `--interval-hours <1-24>`
-  - `--cron "<5-field expr>"`
-  - `--models "<id1>,<id2>"`
-  - `--cooldown-minutes <0-1440>`
-  - `--smart-skip-active <true|false>`
-  - `--timezone "<IANA TZ>"`
-  - `--timeout-seconds <5-300>`
-  - `--show` / `--json`
-- `install`: Install or update the Linux `cron` job.
-- `uninstall` (`--purge`): Remove the `cron` job (add `--purge` to delete saved config, state, and logs).
-- `history` (`--limit <N>`, `--json`): Show recent trigger and test results.
+## Config Path
 
-## Security Design
+- Linux / macOS: `~/.config/antigravity-quota-reset/config.json`
+- Windows: `%APPDATA%\antigravity-quota-reset\config.json`
 
-- `shell=False` on all subprocess calls (`agy` and `crontab`).
-- `fcntl.flock` non-blocking lockfile (`trigger.lock`) prevents overlapping cron runs.
-- `0o700` directory permissions and `0o600` file permissions for config, state, lock, and logs.
-- Atomic temp-file writes (`os.replace`) and symlink rejection (`O_NOFOLLOW` / `is_symlink`).
-- Strict input validation on cron expressions, model IDs, timezones, and paths.
-- Control character and ANSI escape sanitization on all logged output.
-
-## Running Tests
+## Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -73,4 +67,4 @@ python3 -m unittest discover -s tests -v
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

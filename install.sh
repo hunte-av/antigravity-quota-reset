@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON_BIN="$(command -v python3 || true)"
-AGY_BIN="/home/hunte-av/.local/bin/agy"
+AGY_BIN="$(command -v agy || echo "${HOME}/.local/bin/agy")"
 BIN_DIR="${HOME}/.local/bin"
 LAUNCHER_PATH="${BIN_DIR}/antigravity-quota-reset"
 

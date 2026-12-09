@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import ntpath
 import os
 import re
+import shutil
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -17,7 +20,6 @@ CRON_FIELD_RE = re.compile(r"^[0-9*,/-]+$")
 TZ_NAME_RE = re.compile(r"^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*$")
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 
-DEFAULT_AGY_PATH = "/home/hunte-av/.local/bin/agy"
 DEFAULT_MODELS = ["gemini-4-neon-low"]
 DEFAULT_INTERVAL_HOURS = 5
 DEFAULT_CRON_EXPRESSION = "0 */5 * * *"
@@ -32,11 +34,33 @@ class ConfigValidationError(ValueError):
     """Raised when configuration values fail strict validation."""
 
 
+def detect_default_agy_path() -> str:
+    """Detect the default official agy binary path across Linux, macOS, and Windows."""
+    which_agy = shutil.which("agy")
+    if which_agy:
+        return str(Path(which_agy).expanduser())
+
+    if os.name == "nt" or sys.platform == "win32":
+        candidates = [
+            Path.home() / ".local" / "bin" / "agy.exe",
+        ]
+        local_app_data = os.environ.get("LOCALAPPDATA", "").strip()
+        if local_app_data:
+            candidates.append(Path(local_app_data) / "Programs" / "Antigravity" / "agy.exe")
+        for candidate in candidates:
+            if candidate.exists():
+                return str(candidate)
+        return str(candidates[0])
+
+    unix_candidate = Path.home() / ".local" / "bin" / "agy"
+    return str(unix_candidate)
+
+
 @dataclass
 class AppConfig:
     """Validated configuration for antigravity-quota-reset."""
 
-    agy_path: str = DEFAULT_AGY_PATH
+    agy_path: str = field(default_factory=detect_default_agy_path)
     models: list[str] = field(default_factory=lambda: list(DEFAULT_MODELS))
     interval_hours: int = DEFAULT_INTERVAL_HOURS
     cron_expression: str = DEFAULT_CRON_EXPRESSION
@@ -59,6 +83,11 @@ def get_app_home() -> Path:
     xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
     if xdg:
         return Path(xdg).expanduser() / "antigravity-quota-reset"
+    if os.name == "nt" or sys.platform == "win32":
+        appdata = os.environ.get("APPDATA", "").strip()
+        if appdata:
+            return Path(appdata).expanduser() / "antigravity-quota-reset"
+        return Path.home() / "AppData" / "Roaming" / "antigravity-quota-reset"
     return Path.home() / ".config" / "antigravity-quota-reset"
 
 
@@ -157,18 +186,27 @@ def validate_models(models: list[str]) -> list[str]:
     return cleaned
 
 
+def _is_absolute_path(path_str: str) -> bool:
+    """Check whether path_str is absolute on POSIX or Windows drive-letter format."""
+    if os.path.isabs(path_str):
+        return True
+    if os.name == "nt" or (len(path_str) >= 3 and path_str[0].isalpha() and path_str[1] == ":"):
+        return ntpath.isabs(path_str)
+    return False
+
+
 def validate_config(raw: dict[str, Any]) -> AppConfig:
     """Validate a raw config dict and return a normalized AppConfig."""
     if not isinstance(raw, dict):
         raise ConfigValidationError("Config must be a JSON object")
 
-    agy_path = raw.get("agy_path", DEFAULT_AGY_PATH)
+    agy_path = raw.get("agy_path", detect_default_agy_path())
     if not isinstance(agy_path, str) or not agy_path.strip():
         raise ConfigValidationError("agy_path must be a non-empty string")
     if CONTROL_RE.search(agy_path):
         raise ConfigValidationError("agy_path contains control characters")
     agy_path = agy_path.strip()
-    if not os.path.isabs(agy_path):
+    if not _is_absolute_path(agy_path):
         raise ConfigValidationError("agy_path must be an absolute path")
 
     models = validate_models(raw.get("models", list(DEFAULT_MODELS)))

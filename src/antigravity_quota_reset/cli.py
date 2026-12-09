@@ -24,7 +24,9 @@ from .runner import check_cooldown, find_recent_transcript_activity, run_wakeup
 from .security import SecurityError, sanitize_log_text
 from .state import load_state, read_history
 
-DEFAULT_LAUNCHER_PATH = Path("/home/hunte-av/.local/bin/antigravity-quota-reset")
+def _get_default_launcher_path() -> Path:
+    name = "antigravity-quota-reset.cmd" if os.name == "nt" else "antigravity-quota-reset"
+    return Path.home() / ".local" / "bin" / name
 
 
 def _parse_bool(value: str) -> bool:
@@ -46,12 +48,13 @@ def _parse_models_arg(value: str) -> list[str]:
 def _resolve_cli_path(explicit: str | None) -> Path:
     if explicit:
         return Path(explicit).expanduser().resolve()
-    if DEFAULT_LAUNCHER_PATH.exists():
-        return DEFAULT_LAUNCHER_PATH
+    default_launcher = _get_default_launcher_path()
+    if default_launcher.exists():
+        return default_launcher
     argv0 = Path(sys.argv[0]).expanduser()
     if argv0.exists() and os.access(argv0, os.X_OK):
         return argv0.resolve()
-    return DEFAULT_LAUNCHER_PATH
+    return default_launcher
 
 
 def _cmd_status(args: argparse.Namespace) -> int:

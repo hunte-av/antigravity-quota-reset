@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import json
 import os
-import pwd
 import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+try:
+    import pwd
+except ImportError:
+    pwd = None  # type: ignore[assignment]
+
 from .config import AppConfig, get_app_home, get_brain_dir
-from .cron_manager import CRON_PATH_ENV
+from .cron_manager import get_cron_path_env
 from .lock import FileLock, LockBusyError
 from .security import sanitize_log_text
 from .state import (
@@ -87,24 +91,34 @@ def check_cooldown(
 
 def build_agy_env(agy_path: Path) -> dict[str, str]:
     """Build a clean environment for invoking agy from cron or CLI."""
-    pw = pwd.getpwuid(os.getuid())
-    home_dir = os.environ.get("HOME") or pw.pw_dir
-    user_name = os.environ.get("USER") or pw.pw_name
-    log_name = os.environ.get("LOGNAME") or user_name
+    if os.name == "nt" or pwd is None:
+        home_dir = os.environ.get("USERPROFILE") or str(Path.home())
+        user_name = os.environ.get("USERNAME") or "user"
+        log_name = user_name
+        env = dict(os.environ)
+        env["USERPROFILE"] = home_dir
+        env["USERNAME"] = user_name
+    else:
+        pw = pwd.getpwuid(os.getuid())
+        home_dir = os.environ.get("HOME") or pw.pw_dir
+        user_name = os.environ.get("USER") or pw.pw_name
+        log_name = os.environ.get("LOGNAME") or user_name
+        env = {
+            "HOME": home_dir,
+            "USER": user_name,
+            "LOGNAME": log_name,
+            "LANG": os.environ.get("LANG", "C.UTF-8"),
+        }
 
-    path_parts = [str(agy_path.parent)] + CRON_PATH_ENV.split(":")
+    path_parts = [str(agy_path.parent)] + get_cron_path_env().split(os.pathsep)
+    if os.name == "nt" and os.environ.get("PATH"):
+        path_parts.extend(os.environ["PATH"].split(os.pathsep))
     dedup_parts: list[str] = []
     for part in path_parts:
         if part and part not in dedup_parts:
             dedup_parts.append(part)
 
-    env = {
-        "HOME": home_dir,
-        "USER": user_name,
-        "LOGNAME": log_name,
-        "PATH": ":".join(dedup_parts),
-        "LANG": os.environ.get("LANG", "C.UTF-8"),
-    }
+    env["PATH"] = os.pathsep.join(dedup_parts)
     return env
 
 

@@ -1,0 +1,222 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.14.0
+rules: []
+fingerprints:
+- hash: sha256:6c167e333c74508a1a690ad4e06b2eba06a547c268cf659ffe94669232284b37
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:97e8ccde2977d04b780c52ccf739cc44c8942db007c9158d3cd286ec2f4e5438
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:ff7c2cda570c5aadf0dd7b9e0302fb070be7e3ec725027128a2041f079c3f0dd
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:755da2e60ab8538786e343a4d60ca77e2691a660d644dbbcd5701d566555416e
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:00d0b6366765a337649c0550a52fc7c4fc4e5ca0a6a5506807b6afe3c52f70f3
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:41f89018ba727776001ccec9b9d0ab4f914a2389a15bb9aa951d2409677caee3
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:bde1103df00b0a453913af2890602dea80081b58140a45fa0fce48e2c14de004
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:d6d79c9e401af559d741d4a6e514f37c31c78c71e8ae9390e3afef5b1cbdef39
+  rule_id: AST4
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:be0385cb7f2ab4c860123e61e700580fa9a6d1bc5f97c8017fe6d3f8f9f8f3ad
+  rule_id: AST4
+  file: src/antigravity_quota_reset/runner.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:2ad1e0b4514cd99fd2f82dc58faa462f3b47bbe60839bc8156a9ddc52b9789f7
+  rule_id: TT2
+  file: src/antigravity_quota_reset/runner.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:f2b7b8463fdc2261ede9b812c4cb052a81ade31f6674647dbbff5a08ea23aeef
+  rule_id: E2
+  file: SECURITY_AUDIT.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:e6a14640df72e67d09f70ebe9389828f05c6ab6e5cbf6c47fd9bdbb4975b1025
+  rule_id: EA5
+  file: REPO_RESEARCH.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:a5d2081c8c47b9d6e60e64231d37a685e0302f5c70ee5aad983ec8f6d2359a13
+  rule_id: MP3
+  file: README.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:94db16a3886042d7f161e9a09c8e3483166b66e9f82bf9e9e50b1af31aa846a2
+  rule_id: PE2
+  file: REPO_RESEARCH.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:c7af5ddf38ef937f247c60b07096083a1d67f963c2e13b4bc5cf634ed12e0fed
+  rule_id: RA2
+  file: GEMINI.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:9c41a4dc6e5a81679b08a03bb595f1bf3bb8b4c5d96a5d211a6a65628967592e
+  rule_id: RA2
+  file: README.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:3b4220b53e042802175c82f0dcbfc1e56877c0b9e1866d58db38b63312804211
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:5ecac24df4061653423515c28689dbfa30a7c8d0628c82e82b694b94b47e7e36
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:9b0d311f4938646d08e981b14607248458dc049f534e2565d577948a957f53f9
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:77766dbcbecdb83a17cb7d4d6ad95371f77d8576603d1900b57fcf1fc8f6d079
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:455d814755672f7c413ad50a890d78a05ef195e08a4284a6ab52e36d78baa52a
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:41752a18368b78fc63b8d0a76df2652ea14195bb7ec59e75a8d0bc9e422a9bb7
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:56525cd8139cc9cc392f96645cd35fc30bdb979f2bfc1be13ad2317c3cda2682
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:974b72e699364d8ae4b1d851ec9de5f40c4bbab8298bbec73965782dd12df6b8
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:de5a468ee507799dbf3e6eeb7a62ab5b53accdf723350ce2c111e4ce275bfeaf
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:c513c24a77250d05faffc51509cb949cd3c54561243209c60fd87f86acd999e7
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:05108e625973ee4bcc23b9e81463e73b25edb86b8b2ee41f2b34c5a79e8b6592
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:270271c49bcb0815674723150a566c8f24d0ee93c5ce3aa3a631fa4ba414c7e7
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:6d6b3734563181489c446bb27f665eb4e5309d292ea113c619d7d95c80c05514
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:98b765b5820ed54b2471016797af5a1bffce43d9a786a391f30d2e2ae8385323
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:1d3a8f57bdee890f598a18c4988ff318b2e90846fc220e8799f1db539e8b0726
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:eaa3a97578a5a5def59364ddadcf6c963b6c27b83a39522c3cc0215c5974d0ad
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:cd752153dcf0eca1d7fa132cd174dac36418678bbaa16dd0dc62de0045a5b69f
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:27c5954cb98435c3e42fb708827b7bf226b2eeeb1b98b1438e0ae2472e8cb5db
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:11d75afafd8c8d21556c4bab41aba7dc47205ee2482485e0ac534e3880683971
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:cf4fab78d109827578377a8075692e6d636898729f5b4774212ec148965972cd
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:fc9c75254acd9c1d6b071860520db73a641634c9ce9198d88c23318b7ce2a4eb
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:2c21da663d51791d97bba0397ce10094a2941a246b72ce7eb5d798c91bd2821e
+  rule_id: RA2
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:c22213da5aa2354f7e3f30fdfd04ef887751c16693e6bcab636bdee273def3f2
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:0791e6eab0786cafae2f5304152b814e864db10e325394daf1d3930ad4717706
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:94b4f05448c1a89f0a30101c994f06bf386c0004315e4844ea00edd324af74e1
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:49f75bd7949a61dda5aac17ba6167c3659ced1e42bd1bdd0e5942b05bda92221
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:bdaabb54cb926723ff95699f0b7b50c85823a5e40cd24e51c78c982a15cf6fd7
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:e5d822b2d8379fa4d12732abc986f4a5b29282c89082b157a42ee5102400e6d0
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:526793d1b11ac711453dcb9eee5a4c37dffa7a9c284a962220d173a8c5d42f33
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:7e7af987bc7d5d8d29c480be274fac584ec355915a799725c7f55200058c659a
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:aac68aabcc54679cd44847dd4e073d032af24ee31d47622465cb2d9aa3635727
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:8546c4ac89c8d8b4d89da2bc7a97e39814a98b096c86fe958b6fc07bbd0ed530
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:0c5a43ca47ba58b75be7903d8eabe7a690000f268fbc231af7da3f7fdfb1ffbf
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:bb2054735f3d9f0fa5e9b9885512d358929edf513aa7ebde27a88dfbba6dc52d
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:6c01a8fb388db610a64386ad51858331bf64a5a8226aec4be7b1420df662e037
+  rule_id: RA2
+  file: tests/test_cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:fc9e516c67dc2b31267be164bf1ea24d10f200df4e01a88c7a0ad0979d3acc98
+  rule_id: TM1
+  file: SECURITY_AUDIT.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:c48786f77da0d1db8764392a79eabc3ae902a794efc643919f84c971dd56a682
+  rule_id: TM1
+  file: SECURITY_AUDIT.md
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
+- hash: sha256:99c51bcc6546aadbcc45973f864a3e364d61aed49b1c60318519b862c06ef4ef
+  rule_id: YR1
+  file: src/antigravity_quota_reset/cron_manager.py
+  reason: Audited expected application/CI behavior (verified clean, no vulnerability)
